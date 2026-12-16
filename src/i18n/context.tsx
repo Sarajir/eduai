@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useEffect,
   useState,
   type ReactNode,
 } from 'react'
@@ -47,8 +48,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
-    document.documentElement.lang = l === 'zh' ? 'zh-Hans' : 'en'
   }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en'
+  }, [lang])
 
   const t = useCallback(
     (path: TPath) => {

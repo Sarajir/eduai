@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { IconChevronDown } from '../components/icons'
 import { PageHeader } from '../components/PageHeader'
 import { getLocalizedWeeks, getProgramGoal, getSessionSkeleton } from '../data/weekLocale'
@@ -6,6 +7,14 @@ import { useI18n } from '../i18n/context'
 
 export function Program() {
   const { lang, t } = useI18n()
+  const { hash } = useLocation()
+  useEffect(() => {
+    const section = document.getElementById(hash.slice(1))
+    if (section instanceof HTMLDetailsElement) {
+      section.open = true
+      section.scrollIntoView({ block: 'center' })
+    }
+  }, [hash])
   const goal = getProgramGoal(lang)
   const skeleton = getSessionSkeleton(lang)
   const weeks = getLocalizedWeeks(lang)
@@ -30,9 +39,7 @@ export function Program() {
               key={row.t}
               className="flex flex-col gap-1 px-4 py-4 sm:flex-row sm:items-center sm:gap-8"
             >
-              <span className="shrink-0 font-mono text-sm font-semibold text-bridge-700">
-                {row.t}
-              </span>
+              <span className="shrink-0 font-mono text-sm font-semibold text-bridge-700">{row.t}</span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-stone-900">{row.label}</p>
                 <p className="text-sm text-stone-600">{row.detail}</p>
@@ -44,13 +51,13 @@ export function Program() {
 
       <div className="mb-6 flex flex-wrap gap-2">
         {weeks.map((w) => (
-          <a
+          <Link
             key={w.week}
-            href={`#week-${w.week}`}
+            to={`/program#week-${w.week}`}
             className="inline-flex size-10 items-center justify-center rounded-full border border-stone-200 bg-white text-sm font-bold text-stone-700 shadow-sm transition hover:border-bridge-300 hover:bg-bridge-50 hover:text-bridge-900"
           >
             {w.week}
-          </a>
+          </Link>
         ))}
       </div>
 
@@ -72,6 +79,14 @@ export function Program() {
             </summary>
             <div className="border-t border-stone-100 px-6 pb-6 pt-2">
               <p className="text-sm leading-relaxed text-stone-600">{w.skills}</p>
+              <Link
+                to={'/teacher?week=' + w.week}
+                className="mt-3 inline-block font-bold text-teal-800 underline"
+              >
+                {lang === 'zh'
+                  ? '打开本周互动故事与课堂投屏'
+                  : 'Open interactive story and classroom tools'}
+              </Link>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div className="rounded-xl border border-stone-100 bg-stone-50/80 p-4">
                   <p className="text-xs font-bold uppercase tracking-wider text-stone-500">

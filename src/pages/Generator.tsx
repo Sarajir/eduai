@@ -1,3 +1,4 @@
+import {storedWeek} from '../town/common'
 import { useMemo, useState } from 'react'
 import { getLocalizedWeeks } from '../data/weekLocale'
 import { buildPack, type GeneratorInput } from '../lib/generator'
@@ -19,7 +20,7 @@ const fieldClass =
 
 export function Generator() {
   const { lang, t } = useI18n()
-  const [form, setForm] = useState<GeneratorInput>(defaultInput)
+  const [form, setForm] = useState<GeneratorInput>(()=>({...defaultInput,weekFocus:storedWeek()}))
   const pack = useMemo(() => buildPack(form, lang), [form, lang])
   const weeksL = getLocalizedWeeks(lang)
 

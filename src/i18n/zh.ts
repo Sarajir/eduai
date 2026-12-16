@@ -3,7 +3,7 @@ import type { Messages } from './en'
 /** Chinese strings; structure must match `en`. */
 export const zh: Messages = {
   nav: {
-    home: '首页',
+    home: '工作台',
     program: '八周课程',
     generator: '生成器',
     log: '迭代日志',

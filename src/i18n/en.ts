@@ -1,6 +1,6 @@
 export const en = {
   nav: {
-    home: 'Home',
+    home: 'Workspace',
     program: 'Program',
     generator: 'Generator',
     log: 'Log',

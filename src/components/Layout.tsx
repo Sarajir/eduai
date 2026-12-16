@@ -4,7 +4,7 @@ import { IconBridge, IconGithub, IconMenu, IconX } from './icons'
 import { useI18n } from '../i18n/context'
 
 const navConfig = [
-  { to: '/', key: 'home' as const },
+  { to: '/teacher', key: 'home' as const },
   { to: '/program', key: 'program' as const },
   { to: '/generator', key: 'generator' as const },
   { to: '/log', key: 'log' as const },
@@ -23,7 +23,7 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col text-stone-800">
       <header className="no-print sticky top-0 z-40 border-b border-stone-200/70 bg-white/85 shadow-sm shadow-stone-900/[0.03] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <Link
             to="/"
             className="group flex items-center gap-2.5 rounded-xl py-1 pr-2 focus-visible:outline-offset-4"
@@ -71,7 +71,7 @@ export function Layout() {
             </div>
 
             <nav
-              className="hidden items-center gap-0.5 text-sm font-semibold lg:flex"
+              className="hidden items-center gap-0.5 text-sm font-semibold xl:flex"
               aria-label={t('layout.mainNav')}
             >
               {navConfig.map(({ to, key }) => {
@@ -103,7 +103,7 @@ export function Layout() {
 
             <button
               type="button"
-              className="inline-flex items-center justify-center rounded-xl border border-stone-200 bg-white p-2.5 text-stone-700 shadow-sm lg:hidden"
+              className="inline-flex items-center justify-center rounded-xl border border-stone-200 bg-white p-2.5 text-stone-700 shadow-sm xl:hidden"
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               aria-label={menuOpen ? t('layout.closeMenu') : t('layout.openMenu')}
@@ -117,7 +117,7 @@ export function Layout() {
         {menuOpen ? (
           <div
             id="mobile-nav"
-            className="border-t border-stone-200 bg-white px-4 py-4 shadow-lg lg:hidden"
+            className="border-t border-stone-200 bg-white px-4 py-4 shadow-lg xl:hidden"
           >
             <div className="mb-3 flex justify-center">
               <div className="flex rounded-full border border-stone-200 bg-stone-50 p-0.5 text-xs font-bold">

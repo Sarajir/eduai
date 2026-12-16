@@ -1,3 +1,4 @@
+import { familySteps } from '../data/family'
 import { WEEKS, type WeekPlan } from '../data/weeks'
 import { getSessionSkeleton, localizeWeek } from '../data/weekLocale'
 import { getGeneratorPackStrings } from '../i18n/generatorPack'
@@ -46,7 +47,7 @@ function buildParentBlock(
   return {
     title: p.title(week.title),
     lead: p.lead(trusted),
-    tryAtHome: p.tryAtHome,
+    tryAtHome: familySteps(week.week, blockLang),
     phrases: blockLang === 'en' ? week.mantraEn : week.mantraZh,
     scenarios: scenarios.slice(0, 3),
     lang: blockLang,
@@ -86,8 +87,12 @@ export function buildPack(input: GeneratorInput, lang: Lang) {
     gp,
   )
 
+  const translatedWeek = localizeWeek(baseWeek, secondaryLang)
   const parentSecondary = input.includeBilingualParent
-    ? buildParentBlock(week, input.trustedAdultLabel, secondaryLang, scenarios, gp)
+    ? buildParentBlock(
+        translatedWeek, input.trustedAdultLabel, secondaryLang,
+        customScenarios.length ? customScenarios : translatedWeek.scenarios, gp,
+      )
     : null
 
   return {

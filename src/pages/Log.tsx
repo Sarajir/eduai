@@ -1,3 +1,4 @@
+import {storedWeek} from '../town/common'
 import { type FormEvent, useState } from 'react'
 import {
   addLogEntry,
@@ -16,7 +17,7 @@ const inputClass =
 export function Log() {
   const { t } = useI18n()
   const [entries, setEntries] = useState<LogEntry[]>(() => loadLog())
-  const [week, setWeek] = useState(1)
+  const [week, setWeek] = useState(storedWeek)
   const [participation, setParticipation] = useState<LogEntry['participation']>('mixed')
   const [heardTargetPhrase, setHeardTargetPhrase] = useState(false)
   const [stickyMoment, setStickyMoment] = useState('')
