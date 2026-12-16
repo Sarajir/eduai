@@ -1,3 +1,4 @@
+import { WeekDesk } from '../week5/Teacher'
 import { chapters, validWeek, weeks } from './catalog'
 import { familySteps } from '../data/family'
 import { useI18n } from '../i18n/context'
@@ -20,9 +21,26 @@ import { art, useWords, shareUrl, title, weekName, type Week } from './common'
 
 function Share({ week, suffix }: { week: Week; suffix: string }) {
   const w = useWords()
-  const [family, select] = useState(false)
+  const [choice, select] = useState(0)
   const [result, set] = useState('')
-  const path = family ? 'family/' + week : 'learn/' + week + suffix
+  const links =
+    week === 5
+      ? [
+          [w('All activities', '整周'), 'week/5' + suffix],
+          [w('Maze', '迷宫'), 'learn/5' + suffix],
+          [w('Fireflies', '萤火虫'), 'week/5/fireflies'],
+          [w('Family', '家庭任务'), 'week/5/home'],
+          [w('Story card', '回顾卡'), 'week/5/card'],
+        ]
+      : [
+          [w('All activities', '整周'), 'week/' + week],
+          [w('Student story', '儿童故事'), 'learn/' + week],
+          [w('Game', '新游戏'), 'week/' + week + '/game'],
+          [w('Home', '家庭任务'), 'week/' + week + '/home'],
+          [w('Story card', '回顾卡'), 'week/' + week + '/card'],
+          [w('Family activity', '家庭共练'), 'family/' + week],
+        ]
+  const path = links[choice][1]
   if (location.protocol === 'file:')
     return (
       <section>
@@ -49,16 +67,16 @@ function Share({ week, suffix }: { week: Week; suffix: string }) {
       <div>
         <h2>{w('Share this week', '分享本周活动')}</h2>
         <div className="switcher">
-          {[false, true].map((v) => (
+          {links.map(([title], v) => (
             <button
               key={String(v)}
-              aria-pressed={v === family}
+              aria-pressed={v === choice}
               onClick={() => {
                 select(v)
                 set('')
               }}
             >
-              {v ? w('Family activity', '家庭共练') : w('Student story', '儿童故事')}
+              {title}
             </button>
           ))}
         </div>
@@ -117,6 +135,14 @@ export function Teacher() {
           </button>
         ))}
       </div>
+      <WeekDesk key={week} week={week} />
+      {week === 5 ? (
+        <>
+          <h2>{w('Optional · Present the original maze', '可选拓展 · 原版树屋迷宫')}</h2>
+        </>
+      ) : (
+        <h2>{w('Optional · Original story', '可选拓展 · 原版故事')}</h2>
+      )}
       <div className="lesson">
         <img src={art(book.image)} alt="" />
         <section>
@@ -151,7 +177,7 @@ export function Teacher() {
           <div className="desk-actions">
             <Link className="present" to={'/classroom/' + week + suffix}>
               <Presentation />
-              {w('Present to class', '课堂投屏')}
+              {week === 5 ? w('Project maze', '迷宫投屏') : w('Present to class', '课堂投屏')}
             </Link>
             <Link to={'/learn/' + week + suffix}>
               <Eye />
@@ -169,7 +195,7 @@ export function Teacher() {
           <h2>{w('Before and after class', '课前与课后')}</h2>
           <Link to={'/generator?week=' + week}>
             <Printer />
-            {w('Prepare print materials', '生成本周资料包')}
+            {w('Customize handouts', '自定义练习单')}
             <ArrowRight />
           </Link>
           <Link to={'/program#week-' + week}>
@@ -226,6 +252,18 @@ export function Family() {
               ))}
             </ol>
             <div className="desk-actions no-print">
+              {n !== 5 && (
+                <>
+                  <Link to={'/week/' + n + '/home'}>{w('Family task', '家庭任务')}</Link>
+                  <Link to={'/week/' + n}>{w('Full week', '本周全部活动')}</Link>
+                </>
+              )}
+              {n === 5 && (
+                <>
+                  <Link to="/week/5/home">{w('Switch roles', '亲子交换日')}</Link>
+                  <Link to="/week/5">{w('Full week', '本周全部活动')}</Link>
+                </>
+              )}
               <Link to={'/learn/' + week} className="present">
                 <BookOpen />
                 {w('Play together', '一起玩故事')}

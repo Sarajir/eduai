@@ -156,7 +156,11 @@ export function Town() {
       </div>
       <nav className="shelf" aria-label={prompt}>
         {weeks.map((week) => (
-          <Link key={week} to={'/learn/' + week} className={'booklink week' + week}>
+          <Link
+            key={week}
+            to={'/week/' + week}
+            className={'booklink week' + week}
+          >
             <img src={art(chapters[week].image)} alt="" />
             <small>{weekName(week, w)}</small>
             <span>{title(week, w)}</span>

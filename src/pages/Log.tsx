@@ -1,3 +1,4 @@
+import {useLocation} from 'react-router-dom'
 import {storedWeek} from '../town/common'
 import { type FormEvent, useState } from 'react'
 import {
@@ -20,8 +21,9 @@ export function Log() {
   const [week, setWeek] = useState(storedWeek)
   const [participation, setParticipation] = useState<LogEntry['participation']>('mixed')
   const [heardTargetPhrase, setHeardTargetPhrase] = useState(false)
-  const [stickyMoment, setStickyMoment] = useState('')
-  const [changeForNext, setChangeForNext] = useState('')
+  const draft = useLocation().state
+  const [stickyMoment, setStickyMoment] = useState<string>(draft?.observations ?? '')
+  const [changeForNext, setChangeForNext] = useState<string>(draft?.tip ?? '')
 
   const submit = (e: FormEvent) => {
     e.preventDefault()

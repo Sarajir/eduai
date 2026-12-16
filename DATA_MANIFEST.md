@@ -54,3 +54,32 @@ Create a SQUARE 1:1 aspect ratio image consisting of exactly FOUR equally sized 
 TOP RIGHT: Behind the puppet booth, Pip now holding the chick puppet and Milo with frog puppet looking at each other, practicing acting together, wood shelves and a little mirror.
 BOTTOM LEFT: Magical village lantern festival at twilight, Pip and Milo on a little round wooden outdoor stage about to perform together, microphone stand, strings of glowing round paper lanterns overhead, blue purple evening sky, flowers and little woodland audience in foreground.
 BOTTOM RIGHT: Joyful big finale at nighttime, close up of happy Pip and Milo proudly holding up a large warm glowing star-shaped paper lantern together in front of a purple sky sparkling gold with fireflies, floating lanterns, tiny lights of the village behind them.
+
+## 2026-12-17 · v3 · 第五周样课
+
+新增 4 个 WebP，共 29 个，沿用 `public/town/` 和小写场景名。内置 image_gen 生成一张四宫格原画，经切分和编码得到 builders（秘密建筑师）、fold（折纸示范）、fireflies（月光花园）、diary（回顾卡）。用于线上及离线故事和教材，不涉及标注或儿童数据。
+
+### 生成提示词
+
+Create one square original illustrated picture book plate with EXACTLY FOUR edge to edge square paintings in a 2x2 grid, NO gutters, NO border, NO text or graphics. Each scene is a different lush detailed painting. Match reference characters and detailed painted storybook watercolor gouache style, keep small Pip the orange cheerful fox cub with teal neck scarf and Milo the white rabbit wearing red strawberry apron, large shining eyes, pink cheeks. Expressive soft edges, soft golden light. Keep essential action near the middle 60% of each square for flexible cropping.
+TOP LEFT square: magical twilight forest clearing with a royal blue and violet sky, radiant huge yellow fireflies with glowing halos dancing over a bed of pink and white daisies, a small moon, Pip looking up wonderstruck in the LEFT MIDDLE of the scene, a tiny illuminated storybook treehouse in distant top right, winding creek through a lush forest. Beautiful fireflies are the focus like stars.
+TOP RIGHT square: in sunny cozy forest school classroom Pip and Milo sit across a honey colored wooden table, Pip asking and Milo giving a clue, building a small bridge with a few bright wooden red blue and yellow building blocks, two pillars and a crossbar, a round window with green foliage outside.
+BOTTOM LEFT square: cozy family home interior on a warm evening, a taller adult fox parent in glasses and a mustard sweater is listening and sitting beside little fox Pip wearing teal neck scarf who is holding folded paper. Both are at a table folding a bright blue origami paper boat, a stack of colored papers visible, glowing light from table lamp.
+BOTTOM RIGHT square: a charming close-up still life of an open travel journal on a wooden desk in the forest, with a few small watercolor drawings of stars and a tiny woodland treehouse map, little gold star sticker on its page, teal and red pencils beside it, a blue folded paper boat next to it and wildflowers and green leaves all around. No characters in this panel. No writing or text anywhere. NO UI or typography. Exact even 2 by 2 grid.
+
+## 2026-12-17 · v4 · 八周课堂及家庭版
+
+新增 9 个 WebP，共 38 个。内置 image_gen 参考 builders.webp 绘制九宫格，按场景分切并编码成 408 × 408 WebP。位于 public/town/，沿用英文小写场景名。用途为课程配图，无标注或个人数据，随八周课程发布到 GitHub Pages。
+
+| 文件（不含扩展名） | 场景 |
+|---|---|
+| rain, drum, train | 第 1–3 周的雨天、节拍鼓和玩具列车 |
+| guide, toss, phone | 第 4、6、7 周的引路灯、投豆袋和纸杯电话 |
+| stars, sofa, circle | 第 8 周星空、家庭阅读和课堂小组 |
+
+### 生成提示词
+
+Create a square children's picture book illustration sheet of EXACTLY 9 edge-to-edge individual square watercolor gouache illustrations arranged in a precise THREE ROWS BY THREE COLUMNS GRID, all cells same size, absolutely NO gutters or borders. No lettering, words, numbers, symbols, frames or UI. Use the same beautiful detailed brushwork, expressive round faces, light and painted texture as reference. Pip is a tiny orange fox with teal scarf, Milo white bunny in red strawberry apron. Place core subjects near center of each cell. Each painting full bleed, bold, different shot.
+Top row left: Milo and Pip under a yellow umbrella in rain, Pip disappointed, Milo excited about puddles. Top center: Pip playing small drum among turquoise leaves and yellow daisies. Top right: Milo arranging a colorful toy train of 3 wooden train cars, bright green hills outside.
+Middle row left: friendly spectacled owl teacher holding up a small glowing lantern inside forest school, Pip at side. Middle center: two baby forest animals tossing brightly colored beanbags at a wicker basket, sunlight, red flags, grassy meadow. Middle right: Milo and Pip talking on a toy telephone made from two tin cups and string, garden.
+Bottom row left: magical blue hour night, fox and bunny watching twinkling golden stars form a sparkling path up to a moon above a village. Bottom center: cozy family home with grown-up bunny and little bunny seated together telling stories on the sofa by lamplight. Bottom right: joyful group portrait Milo, Pip, little squirrel with owl teacher under a leafy tree holding a big open picture book. Maintain exact 3x3 layout.

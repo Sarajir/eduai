@@ -26,9 +26,37 @@
 
 ---
 
-## 2026-12-17 · 小桥镇本地预览
+## 2026-12-17 · 八周课堂与家庭活动
 
-初版的第 1、5 周已扩展为八周中英双语故事，面向二至四年级，尚未发布。每周均可独立打开，有投屏讨论问题、观察提示和三分钟家庭活动。
+在[小桥镇](https://sarajir.github.io/eduai/)或离线预览 `preview.local/Bridge-Town.html` 选一周，可进入原故事、新游戏、三分钟亲子练习和可打印回顾卡。教师工作台包含每天的教案、课堂投屏、打印材料、班级观察与原故事投屏。每周课内 25 + 5 + 8 + 3 + 7 分钟，可按班级情况调整。孩子不需要注册或完成线上打卡。
+
+| 周 | 周一课堂 | 周三新游戏 | 周四家庭活动 |
+|---|---|---|---|
+| 1 | 同一扇窗 | 心情调色盘 | 晚餐小剧场 |
+| 2 | 静音排练 | 小小鼓手 | 客厅指挥家 |
+| 3 | 桌上的分界线 | 请求小火车 | 借物交换站 |
+| 4 | 名字广播站 | 灯笼带路 | 两盏安心灯 |
+| 5 | 秘密建筑师 | 萤火虫救援 | 亲子交换日 |
+| 6 | 赛后小记者 | 豆袋投投乐 | 纸团友谊赛 |
+| 7 | 双面漫画 | 纸杯传声筒 | 家庭回声画 |
+| 8 | 小镇博物馆 | 星空连线 | 口袋里的星星 |
+
+开发时打开 `/week/N`（N 为 1 至 8），活动子路径为 `game`、`home`、`card`。原故事仍使用 `/learn/N`。教师入口为 `/teacher?week=N`。从 `/week/N/kit` 可单页或整套打印 8 页 A4 教材，从 `/week/N/slides` 可用方向键翻页、显示挑战提示或导出 12 页横版课件。切换语言后可再打印另一语言。[教师工作台](https://sarajir.github.io/eduai/teacher)可以复制活动链接或展示二维码，家庭任务单也附有本周入口。
+
+维护时在 `src/course/weekN.ts` 编辑新增七周的中英文内容。共享教学流程在 `src/course/units.ts`，互动在 `src/course/Games.tsx`，展示组件沿用 `src/week5`。第五周保留独立教案与游戏。离线 HTML 用 `npm run preview:offline` 重建，PDF 需另从打印视图导出。插画版本见 [DATA_MANIFEST.md](DATA_MANIFEST.md)。
+
+## 2026-12-17 · 第五周完整样课
+
+二至四年级的「我需要怎样的帮助？」让学生先指出困难，再选择需要的支持，最后接回任务。课堂和家庭使用不同情境。没有设备的孩子可以用课堂例子完成回顾。
+
+- 教师从 `/teacher?week=5` 选周一至周五。25 分钟主课与 5、8、3、7 分钟练习对应课件第 1、8、9、10、11 张。班级观察可带入原有日志，确认保存后留在当前浏览器。
+- 在 `/week/5/kit` 打印 8 页 A4 教材，在 `/week/5/slides` 投屏或打印 12 张横版课件。方向键翻页，周五的谜题可按需揭晓。打印课件保留谜面，线索见教师教材第 3 页。
+- 儿童从 `/week/5` 进入原有迷宫 `/learn/5`、萤火虫记忆游戏 `/week/5/fireflies`、三分钟亲子角色互换 `/week/5/home` 和回顾卡 `/week/5/card`。无注册、排名或线上提交，纸笔和口述均可。
+- 保留原有课堂模式、提示时机、家庭共练页与自定义练习单。新增插画见 [DATA_MANIFEST.md](DATA_MANIFEST.md)。
+
+## 2026-12-17 · 小桥镇八周版
+
+初版的第 1、5 周已扩展为八周中英双语故事，面向二至四年级。每周均可独立打开，有投屏讨论问题、观察提示和三分钟家庭活动。
 
 | 周 | 故事 | 互动与练习 |
 |---|---|---|
@@ -45,7 +73,7 @@
 
 从教师工作台选择周次，可投屏、暂停讨论、生成资料、打印家庭共练或记录班级观察。第五周可以选择开局显示提示，或等孩子主动请求。课堂日志仍保存在当前浏览器。离线文件和本地站点不共享日志，请在原浏览器和原站点查看已有记录。
 
-双击 `preview.local/Bridge-Town.html` 可直接试玩。需要重建时运行 `npm run preview:offline`。离线版不显示分享二维码，本机开发地址也无法供其他设备扫码访问。正式构建在 `/eduai/` 下运行。
+双击 `preview.local/Week-5.html` 直达第五周，或打开 `preview.local/Bridge-Town.html` 查看全镇。需要重建时运行 `npm run preview:offline`。离线版不显示分享二维码，本机开发地址也无法供其他设备扫码访问。正式构建在 `/eduai/` 下运行。
 
 ## 站点地图
 
@@ -94,15 +122,17 @@ npm run preview
 
 ## 部署到 GitHub Pages
 
+目前从 `gh-pages` 分支根目录发布。更新源码后还需运行 `npm run deploy:gh-pages`，再检查线上八周入口、打印教材及课件。
+
 > **要点：** 必须发布 **`npm run build` 后的 `dist/`**。  
 > 若用仓库根目录的开发版 `index.html`（引用 `/src/main.tsx`），线上会 **白屏**。
 
 <details>
-<summary><strong>方式 A · 推荐</strong> — 推送到 <code>main</code> 自动部署（GitHub Actions）</summary>
+<summary><strong>方式 A · 可选</strong> — 推送到 <code>main</code> 自动部署（GitHub Actions）</summary>
 
 <br/>
 
-仓库已包含 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)：每次 **push 到 `main`** 会在云端执行 `npm ci` + `npm run build`，并把 **`dist/`** 发布到 Pages。
+如需切换到自动部署，先将 [工作流模板](hosting/deploy-pages.workflow.yml) 复制为 `.github/workflows/deploy-pages.yml` 并提交。配置完成后，推送到 `main` 会在云端构建并发布 `dist/`。
 
 **首次启用（只做一次）：**
 
@@ -121,7 +151,7 @@ npm run preview
 </details>
 
 <details>
-<summary><strong>方式 B · 备用</strong> — 手动发布到 <code>gh-pages</code> 分支</summary>
+<summary><strong>方式 B · 当前</strong> — 手动发布到 <code>gh-pages</code> 分支</summary>
 
 <br/>
 

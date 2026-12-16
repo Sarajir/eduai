@@ -19,7 +19,7 @@ const result = await build({
       if (id.endsWith('/src/town/common.ts')) {
         return code.replace(/return import.meta.env.BASE_URL .*\.webp'/, 'return (' + JSON.stringify(assets) + ')[name]')
       }
-      if (id.endsWith('/src/town/town.css')) {
+      if (id.endsWith('/src/town/town.css') || id.endsWith('/src/week5/week.css')) {
         return code.replaceAll("url('/town/valley.webp')", 'var(--valley)')
       }
     }
@@ -39,3 +39,8 @@ const page = `<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="utf-8"/>
 <body><div id="root"></div><script type="module">${script.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
 await mkdir('preview.local',{recursive:true})
 await writeFile('preview.local/Bridge-Town.html',page)
+const weekFive = page.replace('<body>', `<body><script>
+  if (!location.hash) location.replace('#/week/5')
+  try { if (!localStorage.getItem('swb-lang')) localStorage.setItem('swb-lang', 'zh') } catch {}
+</script>`)
+await writeFile('preview.local/Week-5.html', weekFive)

@@ -27,7 +27,7 @@ function guide(map: string, start: number, target: number) {
   }
   return start
 }
-type Help = 'tree' | 'far' | 'star' | 'hint' | 'adult' | 'demo' | 'start' | 'move'
+type Help = 'rules' | 'tree' | 'far' | 'star' | 'hint' | 'adult' | 'demo' | 'start' | 'move'
 function initial(level: number) {
   return { path: [maps[level].indexOf('F')], help: 'start' as Help }
 }
@@ -77,6 +77,10 @@ export function Trail({ step, show, next }: SceneProps) {
     start: w(
       'Tap a neighbor up, down, left or right. Pick up the star before the treehouse.',
       '点上下左右相邻的空格。先摘星星，再到树屋。',
+    ),
+    rules: w(
+      'Tap a square touching Pip above, below, left or right. Visit the star first, then the house.',
+      '点皮皮上、下、左、右紧挨着的格子。先拿星星，再去树屋。',
     ),
     tree: w('A tree blocks this way. Walk around it.', '这里有树，试着绕过去。'),
     far: w('Just one step at a time. No diagonal jumps!', '一次走一格，不能斜着走哦！'),
@@ -143,7 +147,7 @@ export function Trail({ step, show, next }: SceneProps) {
       heading: w('A map for Pip', '皮皮的地图'),
       text: w(
         'Can you help Pip collect a star and find the treehouse? How sure do you feel?',
-        '你能带皮皮摘到星星，再找到树屋吗？你有多大把握？',
+        '还记得课堂上怎么求助吗？帮皮皮找星星、去树屋，随时可以要线索。你有多大把握？',
       ),
       discuss: w('What can you try when the route looks tricky?', '路线有点复杂时可以试试什么？'),
       speak: guesses.join(', '),
@@ -234,6 +238,9 @@ export function Trail({ step, show, next }: SceneProps) {
         <button className="choice" onClick={() => say('adult')}>
           <MessagesSquare />
           {w('Ask a grown-up', '问问大人')}
+        </button>
+        <button className="minor" onClick={() => say('rules')}>
+          {w('Explain the rules', '再讲讲规则')}
         </button>
         <button className="minor" onClick={() => set(initial(level))}>
           <RotateCcw size={17} />

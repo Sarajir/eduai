@@ -1,3 +1,4 @@
+import { Course } from './course/Course'
 import { useLayoutEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Town } from './town/Town'
@@ -14,6 +15,9 @@ import { PerspectiveLab } from './pages/PerspectiveLab'
 import { Community } from './pages/Community'
 import { SupportHub } from './pages/SupportHub'
 
+import './week5/week.css'
+import './course/play.css'
+
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 function ScrollOnPageChange() {
@@ -29,6 +33,7 @@ export default function App() {
     <BrowserRouter basename={routerBasename || undefined}>
       <ScrollOnPageChange />
       <Routes>
+        <Route path="/week/:id/:activity?" element={<Course />} />
         <Route path="/" element={<Town />} />
         <Route path="/learn" element={<Town />} />
         <Route path="/family" element={<Family />} />

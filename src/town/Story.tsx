@@ -57,7 +57,7 @@ function Player({ week, project }: { week: Week; project: boolean }) {
   const [params] = useSearchParams()
   const back = project
     ? '/teacher?week=' + week + (params.get('hint') === 'early' ? '&hint=early' : '')
-    : '/'
+    : '/week/' + week + (params.get('hint') === 'early' ? '?hint=early' : '')
   useEffect(() => {
     if (step) question.current?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -71,7 +71,11 @@ function Player({ week, project }: { week: Week; project: boolean }) {
     const voice = talk ? s.discuss : [s.heading, s.text, s.speak].filter(Boolean).join(' ')
     return (
       <main className={'town inside week' + week + (project ? ' projecting' : '')}>
-        <TownBar back={back} label={project ? w('Teachers', '教师端') : undefined} read={voice}>
+        <TownBar
+          back={back}
+          label={project ? w('Teachers', '教师端') : w('Week ' + week, '本周')}
+          read={voice}
+        >
           {project && !ended && (
             <button className="bubble" aria-pressed={talk} onClick={() => discuss(!talk)}>
               <MessageCircle />
@@ -177,9 +181,16 @@ function Player({ week, project }: { week: Week; project: boolean }) {
               {w('Try it with family', '和家人一起练习')}
             </Link>
           )}
+          {!project && (
+            <Link className="choice" to={week === 5 ? '/week/5/fireflies' : '/week/' + week + '/game'}>
+              {week !== 5
+                ? w('Try the new game', '去玩本周新游戏')
+                : w('Next adventure · Firefly Rescue', '下一次冒险 · 萤火虫救援')}
+            </Link>
+          )}
           <Link to={back} className="choice">
             <Map />
-            {project ? w('Teachers', '教师端') : w('Back to town', '回到小镇')}
+            {project ? w('Teachers', '教师端') : w('Back to activities', '回到本周')}
           </Link>
           <button className="minor" onClick={reset}>
             <RotateCcw size={18} />
