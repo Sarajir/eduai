@@ -1,3 +1,4 @@
+import { usePractised } from '../course/days'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Eye, RotateCcw, Turtle, Lightbulb, HandHeart, Footprints, Star } from 'lucide-react'
@@ -19,6 +20,7 @@ export function Fireflies() {
   const w = useWords()
   const [pattern, change] = useState(() => sequence(3))
   const [mode, setMode] = useState<Mode>('ready')
+  usePractised(5, 3, mode === 'reflect')
   const [index, go] = useState(0)
   const [flash, tick] = useState(0)
   const [speed, pace] = useState(850)
@@ -79,8 +81,14 @@ export function Fireflies() {
     ),
   }
   const insights = [
-    w('Can you describe the pattern so a friend could try it?', '你能把规律说给朋友听，让他也试一次吗？'),
-    w('Try asking, “Could you show me again, a little slower?”', '试试这样说：“能再给我慢慢演示一遍吗？”'),
+    w(
+      'Can you describe the pattern so a friend could try it?',
+      '你能把规律说给朋友听，让他也试一次吗？',
+    ),
+    w(
+      'Try asking, “Could you show me again, a little slower?”',
+      '试试这样说：“能再给我慢慢演示一遍吗？”',
+    ),
     w('Try asking, “Could you give me just the next step?”', '试试这样说：“可以只提示下一步吗？”'),
     w('Take your time. Which flower was the hardest to remember?', '慢慢想，哪一朵花最难记住呢？'),
   ]
@@ -105,10 +113,11 @@ export function Fireflies() {
       : watching
         ? w('Watch to the end. You can replay more slowly.', '先看完一轮。也可以放慢速度再看。')
         : mode === 'done'
-          ? insights[answer] ?? w(
+          ? (insights[answer] ??
+            w(
               'What did you remember on your own? What would you ask for next time?',
               '哪一步是你自己记住的？下次你会想要什么帮助？',
-            )
+            ))
           : mode === 'reflect'
             ? w(
                 'You can play again, or bring an idea back to class.',
@@ -144,7 +153,15 @@ export function Fireflies() {
           </span>
           <div className="beads">
             {[1, 2, 3].map((n) => (
-              <Star size={22} key={n} fill={n < round || (n === round && (mode === 'done' || mode === 'reflect')) ? '#ffc950' : 'transparent'} />
+              <Star
+                size={22}
+                key={n}
+                fill={
+                  n < round || (n === round && (mode === 'done' || mode === 'reflect'))
+                    ? '#ffc950'
+                    : 'transparent'
+                }
+              />
             ))}
           </div>
         </div>
@@ -176,7 +193,7 @@ export function Fireflies() {
           <div className="turn">
             <div className="eyebrow">
               <img className="narrator" alt="" src={art('fox')} />
-              {w('Week 5 · Moonlit meadow', '第 5 周 · 月光花园')}
+              {w('Week 5 · Lesson 3 · Moonlit meadow', '第 5 周 · 第 3 课 · 月光花园')}
             </div>
             <h1>{title}</h1>
             <p role="status">{intro}</p>
@@ -237,6 +254,11 @@ export function Fireflies() {
                       {t}
                     </button>
                   ))}
+                  {round < 3 && answer >= 0 && (
+                    <button className="choice" onClick={() => setMode('reflect')}>
+                      {w('That’s enough for today', '今天练到这里')}
+                    </button>
+                  )}
                   <Advance
                     disabled={answer < 0}
                     label={
@@ -250,11 +272,11 @@ export function Fireflies() {
               )}
               {mode === 'reflect' && (
                 <>
-                  <Link className="primary" to={paths[3]}>
-                    {w('Make my story card', '制作回顾卡')}
+                  <Link className="primary" to={paths[2]}>
+                    {w('Lesson 4 · At home', '第 4 课 · 生活练习')}
                   </Link>
-                  <Link className="choice" to={paths[2]}>
-                    {w('Play with family', '和家人交换角色')}
+                  <Link className="choice" to={paths[3]}>
+                    {w('Lesson 5 · A new challenge', '第 5 课 · 新情境挑战')}
                   </Link>
                   <button className="minor" onClick={() => start(3)}>
                     {w('New lights', '再来一组')}

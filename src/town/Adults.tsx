@@ -1,3 +1,4 @@
+import { schedule } from '../course/days'
 import { WeekDesk } from '../week5/Teacher'
 import { chapters, validWeek, weeks } from './catalog'
 import { familySteps } from '../data/family'
@@ -21,25 +22,15 @@ import { art, useWords, shareUrl, title, weekName, type Week } from './common'
 
 function Share({ week, suffix }: { week: Week; suffix: string }) {
   const w = useWords()
-  const [choice, select] = useState(0)
+  const [params] = useSearchParams()
+  const day = params.get('day')
+  const [choice, select] = useState(day && /^[0-4]$/.test(day) ? Number(day) + 1 : 0)
   const [result, set] = useState('')
-  const links =
-    week === 5
-      ? [
-          [w('All activities', '整周'), 'week/5' + suffix],
-          [w('Maze', '迷宫'), 'learn/5' + suffix],
-          [w('Fireflies', '萤火虫'), 'week/5/fireflies'],
-          [w('Family', '家庭任务'), 'week/5/home'],
-          [w('Story card', '回顾卡'), 'week/5/card'],
-        ]
-      : [
-          [w('All activities', '整周'), 'week/' + week],
-          [w('Student story', '儿童故事'), 'learn/' + week],
-          [w('Game', '新游戏'), 'week/' + week + '/game'],
-          [w('Home', '家庭任务'), 'week/' + week + '/home'],
-          [w('Story card', '回顾卡'), 'week/' + week + '/card'],
-          [w('Family activity', '家庭共练'), 'family/' + week],
-        ]
+  const links = [
+    [w('Full week', '整周'), 'week/' + week + suffix],
+    ...schedule(week, w, !!suffix).map((s) => [s.day, s.to.slice(1)]),
+    [w('Families', '家长'), 'family/' + week],
+  ]
   const path = links[choice][1]
   if (location.protocol === 'file:')
     return (
@@ -209,7 +200,7 @@ export function Teacher() {
             <ArrowRight />
           </Link>
         </section>
-        <Share week={week} suffix={suffix} key={week + suffix} />
+        <Share week={week} suffix={suffix} key={week + suffix + params.get('day')} />
       </div>
       <section className="advice">
         <strong>{w('One thing to notice', '本周观察重点')}</strong> · {w(...book.notice)}{' '}
@@ -240,9 +231,9 @@ export function Family() {
           <Heart />
           {w('At home · 3 minutes', '家庭共练 · 3 分钟')}
         </div>
-        {week ? (
+        {n ? (
           <>
-            <h1>{title(n ?? 1, w)}</h1>
+            <h1>{title(n, w)}</h1>
             <ol>
               {steps.map((s, i) => (
                 <li key={i}>
@@ -252,19 +243,12 @@ export function Family() {
               ))}
             </ol>
             <div className="desk-actions no-print">
-              {n !== 5 && (
-                <>
-                  <Link to={'/week/' + n + '/home'}>{w('Family task', '家庭任务')}</Link>
-                  <Link to={'/week/' + n}>{w('Full week', '本周全部活动')}</Link>
-                </>
-              )}
-              {n === 5 && (
-                <>
-                  <Link to="/week/5/home">{w('Switch roles', '亲子交换日')}</Link>
-                  <Link to="/week/5">{w('Full week', '本周全部活动')}</Link>
-                </>
-              )}
-              <Link to={'/learn/' + week} className="present">
+              <Link className="present" to={'/week/' + n + '/home'}>
+                {w('Lesson 4 · ', '第 4 课 · ')}
+                {schedule(n, w)[3].name}
+              </Link>
+              <Link to={'/week/' + n}>{w('All five lessons', '本周五课')}</Link>
+              <Link to={'/learn/' + week}>
                 <BookOpen />
                 {w('Play together', '一起玩故事')}
               </Link>

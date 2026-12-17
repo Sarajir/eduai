@@ -1,3 +1,5 @@
+import { Practice, Solo } from './Practice'
+import { usePractised } from './days'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { validWeek, type Week } from '../town/catalog'
@@ -16,6 +18,8 @@ export function Course() {
   const week = validWeek(id)
   if (!week) return <Navigate to="/" replace />
   const screens: Record<string, React.ReactNode> = {
+    practice: <Practice week={week} />,
+    solo: <Solo week={week} />,
     start: <WeekHub week={week} />,
     slides: <Slides week={week} />,
     kit: <Kit week={week} />,
@@ -34,6 +38,7 @@ function AtHome({ week }: { week: Week }) {
   const [pick, choose] = useState(0),
     [stage, step] = useState(0)
   const { info } = unit(week, w)
+  usePractised(week, 4, stage === 3)
   if (!info) return null
   const { items, family, banner, hook, care, image } = info
   const line =
@@ -61,7 +66,7 @@ function AtHome({ week }: { week: Week }) {
           </div>
           <div className="turn">
             <div className="eyebrow">
-              {w('3 minutes · Family', '三分钟 · 家庭任务')} {stage + 1}/4
+              {w('Lesson 4 · 3 min', '第 4 课 · 生活练习 · 3 分钟')} {stage + 1}/4
             </div>
             <h1>{headings[stage]}</h1>
             <p role="status">{line}</p>
@@ -93,7 +98,12 @@ function AtHome({ week }: { week: Week }) {
                 />
               ) : (
                 <Link className="primary" to={paths[3]}>
-                  {w('Make my card', '制作回顾卡')} →
+                  {w('Lesson 5 · A new challenge', '第 5 课 · 新情境挑战')} →
+                </Link>
+              )}
+              {stage === 0 && (
+                <Link className="choice" to={hub + '/solo'}>
+                  {w('Play on my own', '我自己练')}
                 </Link>
               )}
               {stage > 0 && (

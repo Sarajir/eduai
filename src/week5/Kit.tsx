@@ -1,7 +1,8 @@
+import { schedule, debrief } from '../course/days'
 import { useSearchParams, Link } from 'react-router-dom'
 import { Printer } from 'lucide-react'
 import { TownBar } from '../town/Town'
-import { useWords, art, shareUrl, title } from '../town/common'
+import { useWords, art, shareUrl } from '../town/common'
 import { unit, route } from '../course/units'
 import { type Week } from '../town/catalog'
 import { QRCodeSVG } from 'qrcode.react'
@@ -206,16 +207,9 @@ export function Kit({ week = 5 }: { week?: Week }) {
           <h3>{focus}</h3>
           <p>{motto}</p>
           <p>
-            {info
-              ? [
-                  names[0] + ' · ' + title(week, w),
-                  names[2] + ' · ' + info.banner[1],
-                  names[3] + ' · ' + info.banner[3],
-                ].join('　')
-              : w(
-                  'Mon · Treehouse Trail. Wed · Firefly Rescue. Thu · A three-minute activity together.',
-                  '周一玩树屋探险，周三玩萤火虫救援，周四一起练三分钟。',
-                )}
+            {schedule(week, w)
+              .map((c) => c.day + ' · ' + c.name)
+              .join(' / ')}
           </p>
         </div>
       </div>
@@ -264,6 +258,10 @@ export function Kit({ week = 5 }: { week?: Week }) {
           '只记录班级整体表现。没有观察机会就留空。先选一项做下次短练习。',
         )}
       </p>
+      <aside>
+        {w('After the game · ', '游戏后的追问 · ')}
+        {debrief(week, w)}
+      </aside>
       {watch.map(([item, tip]) => (
         <section key={item}>
           <h3>{item}</h3>

@@ -1,3 +1,4 @@
+import { usePractised } from '../course/days'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { ArrowLeft, Heart, Map, MessageCircle, RotateCcw, Sparkles, X } from 'lucide-react'
 import { Link, useParams, Navigate, useSearchParams } from 'react-router-dom'
@@ -53,6 +54,7 @@ function Player({ week, project }: { week: Week; project: boolean }) {
   const book = chapters[week]
   const count = book.count
   const ended = step === count
+  usePractised(week, 1, !project && ended)
   const question = useRef<HTMLHeadingElement>(null)
   const [params] = useSearchParams()
   const back = project
@@ -94,7 +96,8 @@ function Player({ week, project }: { week: Week; project: boolean }) {
         <div className="studio">
           <div className="chapter">
             <span>
-              {weekName(week, w)} · {title(week, w)}
+              {weekName(week, w)} · {!project && w('Lesson 1 · ', '第 1 课 · ')}
+              {title(week, w)}
             </span>
             {project && <strong>{w('Classroom', '课堂投屏')}</strong>}
             <div className="beads">
@@ -176,10 +179,23 @@ function Player({ week, project }: { week: Week; project: boolean }) {
               {w('Record observations', '记录课堂观察')}
             </Link>
           ) : (
-            <Link to={'/family/' + week} className="primary">
-              <Heart />
-              {w('Try it with family', '和家人一起练习')}
-            </Link>
+            <>
+              <Link
+                to={
+                  '/week/' +
+                  week +
+                  '/practice' +
+                  (week === 5 && params.get('hint') === 'early' ? '?hint=early' : '')
+                }
+                className="primary"
+              >
+                {w('Lesson 2 · Try it', '第 2 课 · 试一试')}
+              </Link>
+              <Link to={'/family/' + week} className="choice">
+                <Heart />
+                {w('Try it with family', '和家人一起练习')}
+              </Link>
+            </>
           )}
           {!project && (
             <Link className="choice" to={week === 5 ? '/week/5/fireflies' : '/week/' + week + '/game'}>

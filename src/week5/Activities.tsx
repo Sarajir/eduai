@@ -1,74 +1,29 @@
+import { schedule, visited, clearWeek, usePractised } from '../course/days'
+import { Challenge } from '../course/Practice'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Printer, Star, GraduationCap, Heart } from 'lucide-react'
 import { TownBar } from '../town/Town'
 import { useWords, art } from '../town/common'
 import { unit, route } from '../course/units'
-import { chapters, type Week } from '../town/catalog'
+import { type Week } from '../town/catalog'
 import { hub, paths } from './lesson'
 import { Advance } from '../town/Controls'
 
 export function WeekHub({ week }: { week: Week }) {
   const w = useWords()
   const { info, ladder, safety } = unit(week, w)
-  const { teacher, paths } = route(week)
-  const book = chapters[week]
+  const { teacher } = route(week)
   const [query] = useSearchParams()
-  const cards = info
-    ? [
-        [w('Mon', '周一'), w(...book.name), w(...book.focus), book.image],
-        [w('Wed', '周三'), info.banner[1], info.banner[2], info.image],
-        [
-          w('Thu', '周四'),
-          info.banner[3],
-          w('Try three minutes together.', '和家人一起试三分钟。'),
-          'sofa',
-        ],
-        [
-          w('Fri', '周五'),
-          w('My story card', '我的回顾卡'),
-          w('Take a story to class.', '带一个故事回课堂。'),
-          'diary',
-        ],
-      ]
-    : [
-        [
-          w('Mon', '周一'),
-          w('Treehouse Trail', '树屋探险'),
-          w('Find the star on two trails.', '走两条小路，找星星。'),
-          'pip',
-        ],
-        [
-          w('Wed', '周三'),
-          w('Firefly Rescue', '萤火虫救援'),
-          w('Remember the order of the lights.', '记住花朵亮起来的顺序。'),
-          'fireflies',
-        ],
-        [
-          w('Thu', '周四'),
-          w('Trade places', '亲子交换日'),
-          w('Try three minutes together.', '交换角色，一起练三分钟。'),
-          'fold',
-        ],
-        [
-          w('Fri', '周五'),
-          w('My story card', '我的回顾卡'),
-          w('Bring a clue back to class.', '把一个好办法带回课堂。'),
-          'diary',
-        ],
-      ]
-  const prompt = info
-    ? w(
-        'Start anywhere. Bring a favorite moment back to class.',
-        '从你喜欢的活动开始，记住最想分享的一刻。',
-      )
-    : w(
-        'Pick any adventure. Ask for a little help whenever you need it.',
-        '想从哪里开始都可以，需要的时候就开口。',
-      )
+  const cards = schedule(week, w, query.get('hint') === 'early')
+  const [mask, setMask] = useState(() => visited(week))
+  const prompt = w(
+    'Five lessons. Start with any one and return anytime.',
+    '每周五课，按顺序练，也可以自由选。',
+  )
   return (
     <main className="town week5 w5hub">
-      <TownBar back="/" read={prompt + cards.map((a) => a[1]).join('。')}>
+      <TownBar back="/" read={prompt + cards.map((a) => a.day + ' ' + a.name).join('。')}>
         <Link className="bubble" to={'/family/' + week}>
           <Heart />
           {w('Family', '家长')}
@@ -84,20 +39,40 @@ export function WeekHub({ week }: { week: Week }) {
         <p>{prompt}</p>
       </div>
       <nav className="w5books">
-        {cards.map(([day, title, body, image], i) => (
-          <Link key={i} to={paths[i] + (!i && query.get('hint') === 'early' ? '?hint=early' : '')}>
+        {cards.map(({ day, name, goal, image, to, kind }, i) => (
+          <Link key={to} to={to}>
             <img src={art(image)} alt="" />
-            <b>{day}</b>
+            <b>
+              {day} · {w('Lesson ' + (i + 1), '第 ' + (i + 1) + ' 课')}
+            </b>
             <div>
-              <h2>{title}</h2>
-              <p>{body}</p>
+              <small>
+                {kind}
+                {(mask & (1 << i)) !== 0 && w(' · ✓ Tried', ' · ✓ 练过')}
+              </small>
+              <h2>{name}</h2>
+              <p>{goal}</p>
               <span>
-                {w('Explore', '出发')} <ArrowRight size={20} />
+                {(mask & (1 << i)) !== 0 ? w('Again', '再玩') : w('Go', '出发')}{' '}
+                <ArrowRight size={20} />
               </span>
             </div>
           </Link>
         ))}
       </nav>
+      {!!mask && (
+        <div className="dayMarks">
+          {w('Tried here', '这次练过')} {cards.filter((_, i) => mask & (1 << i)).length}/5
+          <button
+            onClick={() => {
+              clearWeek(week)
+              setMask(0)
+            }}
+          >
+            {w('Clear marks', '清除本周标记')}
+          </button>
+        </div>
+      )}
       <details className="w5helps">
         <summary>{info?.hook[3] ?? w('What can I ask for?', '想求助时，我可以怎么说？')}</summary>
         {ladder.map(([n, s]) => (
@@ -115,6 +90,7 @@ export function HomePractice() {
   const w = useWords()
   const [step, to] = useState(0)
   const [choice, pick] = useState(-1)
+  usePractised(5, 4, step === 3)
   const [task, select] = useState(0)
   const items = [
     w('Fold a boat', '折一艘纸船'),
@@ -186,7 +162,7 @@ export function HomePractice() {
           </div>
           <div className="turn">
             <div className="eyebrow">
-              {w('Family · 3 minutes', '家庭任务 · 3 分钟')} {step + 1}/4
+              {w('Lesson 4 · 3 min', '第 4 课 · 生活练习 · 3 分钟')} {step + 1}/4
             </div>
             <h1>{title}</h1>
             <p>{text}</p>
@@ -204,7 +180,7 @@ export function HomePractice() {
                 </>
               ) : step === 3 ? (
                 <Link className="primary" to={paths[3]}>
-                  {w('Make my story card', '制作回顾卡')} <ArrowRight />
+                  {w('Lesson 5 · A new challenge', '第 5 课 · 新情境挑战')} <ArrowRight />
                 </Link>
               ) : (
                 <>
@@ -241,6 +217,11 @@ export function HomePractice() {
                   {w('Back to activities', '回到本周')}
                 </Link>
               )}
+              {step === 0 && (
+                <Link className="choice" to={hub + '/solo'}>
+                  {w('Play on my own', '我自己练')}
+                </Link>
+              )}
               {step > 0 && (
                 <button
                   className="minor"
@@ -267,6 +248,9 @@ export function Reflection({ week }: { week: Week }) {
   const qs = info ? [info.q1, info.q2, info.q3] : null
   const [answers, set] = useState([-1, -1, -1])
   const [made, finish] = useState(false)
+  const [ready, open] = useState(false)
+  usePractised(week, 5, made)
+  if (!ready) return <Challenge week={week} proceed={() => open(true)} />
   const prompts = qs
     ? qs.map((q) => q[0])
     : [
@@ -274,28 +258,30 @@ export function Reflection({ week }: { week: Week }) {
         w('It helped to…', '帮到我的办法是……'),
         w('Next time…', '下一次，我想……'),
       ]
-  const options = qs
-    ? qs.map((q) => q.slice(1))
-    : [
-        [
-          w('a maze', '走迷宫'),
-          w('a light pattern', '记灯光顺序'),
-          w('a task together', '和搭档完成任务'),
-          w('something in class', '课堂上的挑战'),
-        ],
-        [
-          w('take more time', '给自己一点时间'),
-          w('watch again', '再看一次'),
-          w('ask for a clue', '要一条提示'),
-          w('see one step', '看一步示范'),
-          w('work together', '一起做'),
-        ],
-        [
-          w('I’ll explain where I’m stuck.', '说清卡在哪里。'),
-          w('I’ll ask for one step.', '只问下一步。'),
-          w('I’ll try my own idea.', '先试试我的想法。'),
-        ],
-      ]
+  const options = (
+    qs
+      ? qs.map((q) => q.slice(1))
+      : [
+          [
+            w('a maze', '走迷宫'),
+            w('a light pattern', '记灯光顺序'),
+            w('a task together', '和搭档完成任务'),
+            w('something in class', '课堂上的挑战'),
+          ],
+          [
+            w('take more time', '给自己一点时间'),
+            w('watch again', '再看一次'),
+            w('ask for a clue', '要一条提示'),
+            w('see one step', '看一步示范'),
+            w('work together', '一起做'),
+          ],
+          [
+            w('I’ll explain where I’m stuck.', '说清卡在哪里。'),
+            w('I’ll ask for one step.', '只问下一步。'),
+            w('I’ll try my own idea.', '先试试我的想法。'),
+          ],
+        ]
+  ).map((row) => [...row, w('Something else', '其他想法')])
   const lines = answers.map((x, i) => prompts[i] + w(' ', ' ') + (options[i][x] || ''))
   return (
     <main className="town inside week5 w5reflection">
@@ -319,7 +305,7 @@ export function Reflection({ week }: { week: Week }) {
                 {w('Print or save PDF', '打印或存为 PDF')}
               </button>
               <button onClick={() => finish(false)}>{w('Change answers', '重新选择')}</button>
-              <Link to={hub}>{w('Week 5', '回到本周')}</Link>
+              <Link to={hub}>{w('Back to my week', '回到本周')}</Link>
             </div>
           </>
         ) : (

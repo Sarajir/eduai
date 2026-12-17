@@ -1,3 +1,4 @@
+import { usePractised } from '../course/days'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -31,6 +32,7 @@ function Stage({
   board,
   children,
   feedback,
+  voice,
   done,
 }: Round & {
   week: NewWeek
@@ -38,10 +40,12 @@ function Stage({
   board: ReactNode
   children: ReactNode
   feedback: string
+  voice?: string
   done: boolean
 }) {
   const w = useWords(),
     { hub, paths } = route(week)
+  usePractised(week, 3, done)
   const { info } = unit(week, w)
   if (!info) return null
   return (
@@ -49,7 +53,11 @@ function Stage({
       className={'town week5 arcade a' + week}
       style={{ backgroundImage: 'linear-gradient(#153a4080,#14394c99),url(' + art(info.image) + ')' }}
     >
-      <TownBar back={hub} label={weekName(week, w)} read={[info.banner[1], prompt, feedback].join(' ')}>
+      <TownBar
+        back={hub}
+        label={weekName(week, w)}
+        read={voice || [info.banner[1], prompt, feedback].join(' ')}
+      >
         <button className="bubble" aria-label={w('Restart', '重玩')} onClick={reset}>
           <RotateCcw />
         </button>
@@ -63,7 +71,7 @@ function Stage({
           <div className="turn">
             <div className="eyebrow">
               <img className="narrator" src={art(week % 2 ? 'bunny' : 'fox')} alt="" />
-              {weekName(week, w)} · {info.banner[0]}
+              {weekName(week, w)} · {w('Lesson 3', '第 3 课')} · {info.banner[0]}
             </div>
             <h1>{info.banner[1]}</h1>
             <p>{prompt}</p>
@@ -77,10 +85,10 @@ function Stage({
               {done && (
                 <div className="gameEnd">
                   <Link className="primary" to={paths[2]}>
-                    {w('Family time', '亲子任务')} <ArrowRight />
+                    {w('Lesson 4 · At home', '第 4 课 · 生活练习')} <ArrowRight />
                   </Link>
                   <Link className="choice" to={paths[3]}>
-                    {w('My card', '回顾卡')}
+                    {w('Lesson 5', '第 5 课')}
                   </Link>
                 </div>
               )}
@@ -443,22 +451,23 @@ function Toss({ reset }: Round) {
     [n, turn] = useState(0),
     [power, aim] = useState(2),
     [hit, throwIt] = useState(false),
-    [line, say] = useState(-1)
+    [line, say] = useState(-1),
+    [reply, respond] = useState(-1)
   const target = [3, 1, 4][n],
     score = power === target
   const lines = score
     ? [w('I got it! Your turn?', '投中了！你想来吗？'), w('Thanks for cheering!', '谢谢你给我加油！')]
     : [
         w('That was tough. I’ll rest.', '有点难，我想休息。'),
-        w('I’ll try a new strength.', '我想换个力度。'),
+        w('I’ll try a different strength.', '我想换个力度。'),
       ]
   return (
     <Stage
       week={6}
       reset={reset}
       prompt={w(
-        'Move the slider to land a beanbag in the basket.',
-        '滑动调节力度，试试把豆袋投到篮子里。',
+        'Try a throw. What will you say after your turn and your friend’s?',
+        '调节力度，试着投一球。自己投完、搭档投完，你会说些什么？',
       )}
       board={
         <div className="court">
@@ -478,7 +487,18 @@ function Toss({ reset }: Round) {
       feedback={
         hit
           ? line >= 0
-            ? lines[line]
+            ? reply < 0
+              ? w('How would you respond?', '现在你想对搭档说什么？')
+              : [
+                  w(
+                    '“I’d like to try again.” Let them choose when.',
+                    '“我想再试一次。”把豆袋交给搭档，让他决定什么时候投。',
+                  ),
+                  w(
+                    '“Thanks. Let’s sit for a moment.” You can take a break together.',
+                    '“谢谢，我们坐一会吧。”可以一起歇一歇。',
+                  ),
+                ][reply]
             : score
               ? w('In! What could you say to your friend?', '进啦！想对搭档说什么？')
               : w('It missed. How would you like to respond?', '差了一点。现在你想怎么回应？')
@@ -486,7 +506,7 @@ function Toss({ reset }: Round) {
             target +
             w('. No points to lose.', ' 格。没投中也不扣分。')
       }
-      done={line >= 0}
+      done={reply >= 0}
     >
       {!hit ? (
         <>
@@ -507,17 +527,46 @@ function Toss({ reset }: Round) {
         </>
       ) : (
         <>
-          {lines.map((s, i) => (
-            <button className="choice" aria-pressed={line === i} key={i} onClick={() => say(i)}>
-              {s}
-            </button>
-          ))}
-          {line >= 0 && n < 2 && (
+          {line < 0 ? (
+            lines.map((s, i) => (
+              <button className="choice" aria-pressed={line === i} key={i} onClick={() => say(i)}>
+                {s}
+              </button>
+            ))
+          ) : (
+            <>
+              <b>{lines[line]}</b>
+              <b>
+                {w(
+                  'On the next turn your friend misses and looks down.',
+                  '轮到搭档了。他没投进，低下了头。',
+                )}
+              </b>
+            </>
+          )}
+          {line >= 0 && (
+            <div className="chips">
+              {[w('Another try?', '还想试试吗？'), w('A break together?', '一起歇会儿吗？')].map(
+                (t, i) => (
+                  <button
+                    key={i}
+                    className="choice"
+                    aria-pressed={reply === i}
+                    onClick={() => respond(i)}
+                  >
+                    {t}
+                  </button>
+                ),
+              )}
+            </div>
+          )}
+          {reply >= 0 && n < 2 && (
             <button
               className="choice"
               onClick={() => {
                 turn(n + 1)
                 say(-1)
+                respond(-1)
                 throwIt(false)
               }}
             >
@@ -555,19 +604,32 @@ function Echo({ reset }: Round) {
     <Stage
       week={7}
       reset={reset}
-      prompt={w('Read Milo’s words. Tap the part Pip changed.', '读米洛的话，再点出皮皮传错的部分。')}
+      prompt={w(
+        'Use the speaker to hear Milo, or open the cup to read. Tap what changed.',
+        '点喇叭听米洛说，或打开纸杯看。哪一段传错了？',
+      )}
+      voice={
+        w('Milo said. ', '米洛说。') +
+        original.join(w(' ', '')) +
+        w('. Pip heard. ', '。皮皮听成了。') +
+        copy.join(w(' ', '')) +
+        (good ? w('. Can you check with Milo?', '。你会怎么向米洛确认？') : '')
+      }
       board={
         <button className="receiver" onClick={() => listen(!seen)}>
           <Ear />
-          {seen ? original.join(' ') : w('Open Milo’s cup', '打开米洛的纸杯')}
+          {seen ? original.join(' ') : w('Show Milo’s words', '打开纸杯看原话')}
         </button>
       }
       feedback={
         good
           ? w('Check with Milo. “Did you mean …?” ', '再问米洛：“你是说……对吗？” ') + original.join(' ')
           : fix >= 0
-            ? w('That part stayed the same. Check the cup again.', '这一段没变，再读一次纸杯里的话。')
-            : w('You can open the cup as often as you like.', '可以反复打开纸杯查看。')
+            ? w(
+                'That part stayed the same. Listen again or check the cup.',
+                '这一段没变。再听一次，或打开纸杯看一看。',
+              )
+            : w('Listen again or use the words in the cup.', '可以重听，也可以打开纸杯看文字。')
       }
       done={good && n === 2}
     >
@@ -578,7 +640,7 @@ function Echo({ reset }: Round) {
         {copy.map((s, i) => (
           <button
             key={i}
-            disabled={!seen || good}
+            disabled={good}
             className="choice"
             aria-pressed={fix === i}
             onClick={() => patch(i)}
@@ -619,6 +681,13 @@ function Sky({ reset }: Round) {
     w('Please ask first.', '请先问问我。'),
     w('Can I have one clue?', '能给我一条线索吗？'),
     w('Did I hear you right?', '我听对了吗？'),
+  ]
+  const scenes = [
+    w('Your drawing got wet. How do you feel?', '画被淋湿了。你现在有什么感受？'),
+    w('The room is noisy. How can you ask to pause?', '教室有点吵。你想怎么暂停一下？'),
+    w('A friend reaches for your things. What can you say?', '朋友直接拿你的东西，你可以怎么说？'),
+    w('A new puzzle is tricky. Where do you need help?', '拼图卡住了。你想请人提示哪一步？'),
+    w('You missed a rule. What could you check?', '有一条规则没听清，你想确认什么？'),
   ]
   const complete = stars.length === 3
   return (
@@ -664,7 +733,9 @@ function Sky({ reset }: Round) {
               '如果第一位大人不在，再悄悄想一位。名字留给自己。',
             )
           : complete
-            ? w('Where can you find a trusted adult?', '在哪里可以找到一位可信任的大人？')
+            ? w('Try your first star. ', '试试第一颗星的话。') +
+              scenes[stars[0]] +
+              w(' Where could you find a trusted adult?', ' 可以在哪里找到可信的大人？')
             : w('Tap again to swap a star.', '再点一次就能换星星。')
       }
       done={helper >= 0}

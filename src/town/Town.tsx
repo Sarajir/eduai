@@ -133,7 +133,7 @@ function Shine() {
 }
 export function Town() {
   const w = useWords()
-  const prompt = w('Choose a story to play!', '选一个故事，开始吧！')
+  const prompt = w('Choose a week · Five lessons each', '选一周开始吧，每周都有五节课！')
   return (
     <main className="town world">
       <TownBar read={[prompt, ...weeks.map((i) => title(i, w))].join(w('. ', '。'))}>

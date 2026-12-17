@@ -1,3 +1,4 @@
+import { schedule, debrief } from '../course/days'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -41,6 +42,26 @@ export function WeekDesk({ week }: { week: Week }) {
     .filter(Boolean)
     .join(' / ')
   const [title, min, task, follow] = days[day]
+  const child = schedule(week, w, params.get('hint') === 'early')[day]
+  const prompts = [
+    w(
+      'Where did the character have a choice? Stop there before showing the ending.',
+      '故事里，主角在哪一步需要做选择？讲到这里先停下，让孩子猜猜。',
+    ),
+    w(
+      'Invite two ways to respond. Ask what each one might change.',
+      '让孩子试两种说法，再问一句“接下来有什么不一样？”',
+    ),
+    debrief(week, w),
+    w(
+      'Offer a solo rehearsal. A fictional example is enough.',
+      '可以独自演一遍，也可以和家人练。允许用虚构的例子。',
+    ),
+    w(
+      'Try the new scene before offering a hint. Note what the class did independently and with help.',
+      '先给新情境，留时间让孩子尝试，再按需提示。分开记录全班自主想到的办法和提示后想到的办法。',
+    ),
+  ]
   return (
     <section className="w5desk">
       <div className="w5hero">
@@ -118,6 +139,20 @@ export function WeekDesk({ week }: { week: Week }) {
           </details>
         ))}
       <div className="w5aside">{follow}</div>
+      <div className="teacherLink">
+        <div>
+          <strong>
+            {w('Class to home · Lesson ', '课后衔接 · 第 ')}
+            {day + 1}
+            {w('', ' 课')}
+          </strong>
+          <p>{prompts[day]}</p>
+        </div>
+        <Link to={child.to}>
+          {w('Preview · ', '儿童预览 · ')}
+          {child.name} <ArrowRight size={18} />
+        </Link>
+      </div>
       <div className="w5nav">
         <Link to={hub + '/kit?page=' + [4, 3, 3, 7, 5][day]}>
           <BookOpen />
