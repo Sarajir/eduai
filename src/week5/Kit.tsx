@@ -1,3 +1,4 @@
+import { QuickStart, GuideBook } from './QuickStart'
 import { schedule, debrief } from '../course/days'
 import { useSearchParams, Link } from 'react-router-dom'
 import { Printer } from 'lucide-react'
@@ -26,12 +27,20 @@ export function Kit({ week = 5 }: { week?: Week }) {
   const w = useWords(),
     { lang } = useI18n()
   const [params, search] = useSearchParams()
-  const { prep, days, main, ladder, safety, motto, focus, watch, names, cases, info, image } = unit(
-    week,
-    w,
-  )
+  const { days, main, ladder, safety, motto, focus, watch, names, cases, info } = unit(week, w)
+  if (params.get('guide') === 'all')
+    return (
+      <main className="town week5 w5kit">
+        <TownBar back={teacher} label={w('Teacher', '教师端')}>
+          <Link className="bubble" to={hub + '/kit?page=1'}>
+            {w('This week', '本周指南')}
+          </Link>
+        </TownBar>
+        <GuideBook />
+      </main>
+    )
   const titles = [
-    w('Five-minute prep', '五分钟备课'),
+    w('Teacher quick start', '教师快速上手'),
     names[0] + ' · ' + days[0][0],
     w('Four short practices', '四次短练习'),
     info
@@ -49,27 +58,7 @@ export function Kit({ week = 5 }: { week?: Week }) {
       ? ''
       : shareUrl('week/' + week)
   const parts = [
-    <>
-      <div className="w5intro">
-        <img src={art(image)} alt="" />
-        <div>
-          <h3>{focus}</h3>
-          <p>{w('Grades 2–4 · 48 minutes across five days', '二至四年级 · 五天共 48 分钟')}</p>
-          {days.map((d, i) => (
-            <p key={i}>
-              {names[i]} {d[0]} · {d[1]} min
-            </p>
-          ))}
-        </div>
-      </div>
-      {prep.map(([head, t]) => (
-        <div key={head}>
-          <h3>{head}</h3>
-          <p>{t}</p>
-        </div>
-      ))}
-      <aside>{safety}</aside>
-    </>,
+    <QuickStart key={'intro-' + week} week={week} />,
     <>
       {main.map(([time, head, say, reply]) => (
         <section key={time}>
@@ -307,10 +296,21 @@ export function Kit({ week = 5 }: { week?: Week }) {
             </option>
           ))}
         </select>
+        <Link to={hub + '/kit?guide=all'}>{w('All quick starts', '全八周指南')}</Link>
         <Link to={hub + '/slides'}>{w('Class slides', '课件')} →</Link>
       </div>
+      {page === 1 && (
+        <div className="qsJumps no-print">
+          <Link to={hub + '/kit'}>{w('Full teaching kit', '整周教学包')}</Link>
+          <Link to={hub + '/kit?page=4'}>{w('Cards · p. 4', '活动卡 · 第 4 页')}</Link>
+          <Link to={hub + '/kit?page=5'}>{w('Worksheet · p. 5', '练习单 · 第 5 页')}</Link>
+          <Link to={hub + '/kit?page=7'}>{w('Home · p. 7', '家庭任务 · 第 7 页')}</Link>
+        </div>
+      )}
       {parts.map((body, i) =>
-        page && page !== i + 1 ? null : (
+        page && page !== i + 1 ? null : i === 0 ? (
+          body
+        ) : (
           <article className="w5paper" key={i}>
             <header>
               BRIDGE TOWN / {w('WEEK ' + week, '第 ' + week + ' 周')} <span>0{i + 1} / 08</span>

@@ -1,3 +1,4 @@
+import { firstLesson } from '../course/firstLesson'
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Maximize2, Printer } from 'lucide-react'
@@ -134,7 +135,8 @@ function Frame({
       )}
       <article>
         <strong>
-          {w('WEEK ' + week, '第 ' + week + ' 周')} / {names[day]} · {n + 1} / 12
+          {w('WEEK ' + week, '第 ' + week + ' 周')} /{' '}
+          {deck.length === 4 ? w('10 min', '10 分钟精简课') : names[day]} · {n + 1} / {deck.length}
         </strong>
         <h1>{title}</h1>
         {lines.map((line) => (
@@ -150,16 +152,39 @@ function Frame({
 
 export function Slides({ week = 5 }: { week?: Week }) {
   const w = useWords()
-  const { teacher } = route(week)
-  const deck = slidesFor(week, w) ?? originalDeck(w)
-  const clue = unit(week, w).info?.challenge[2] ?? w('The bird is on the left.', '小鸟在星星左边。')
+  const { teacher, hub } = route(week)
   const [params, set] = useSearchParams()
-  const n =
-    Array.from({ length: 12 }, (_, i) => i).find((i) => String(i + 1) === params.get('slide')) ?? 0
+  const brief = params.get('length') === '10'
+  const { image, info, days, motto } = unit(week, w)
+  const plan = firstLesson(week, w)
+  const deck = brief
+    ? [
+        [days[0][0], image, plan.ask],
+        [
+          w('Try these words', '试着说一说'),
+          'circle',
+          motto,
+          w('Point, speak or draw. Watching is fine too.', '可以指一指、说一说、画一画，也可以先看。'),
+        ],
+        [w('Try with a partner', '和搭档试一试'), 'together', plan.short],
+        [
+          w('One last question', '最后想一想'),
+          'diary',
+          plan.question,
+          w('Share one idea or draw it.', '说出或画下你的一个想法。'),
+        ],
+      ]
+    : (slidesFor(week, w) ?? originalDeck(w))
+  const clue = info?.challenge[2] ?? w('The bird is on the left.', '小鸟在星星左边。')
+  const n = Math.max(
+    0,
+    deck.findIndex((_, i) => String(i + 1) === params.get('slide')),
+  )
+  const returnTo = hub + '/kit?page=1&length=10'
   const [reveal, toggle] = useState(false)
   const change = (to: number) => {
-    if (to >= 0 && to < 12) {
-      set({ slide: String(to + 1) }, { replace: true })
+    if (to >= 0 && to < deck.length) {
+      set({ slide: String(to + 1), ...(brief ? { length: '10' } : {}) }, { replace: true })
       toggle(false)
     }
   }
@@ -176,7 +201,7 @@ export function Slides({ week = 5 }: { week?: Week }) {
   return (
     <main className="town week5 w5slides">
       <TownBar
-        back={teacher + '&day=' + day}
+        back={brief ? returnTo : teacher + '&day=' + day}
         label={w('Lessons', '备课')}
         read={deck[n].filter((_, i) => i !== 1).join(' ') + (n === 10 && reveal ? ' ' + clue : '')}
       >
@@ -228,8 +253,8 @@ export function Slides({ week = 5 }: { week?: Week }) {
               {reveal ? w('Hide', '隐藏') : w('Reveal', '给线索')}
             </button>
           )}
-          {n === 11 ? (
-            <Link to={teacher + '&day=4'} className="bubble">
+          {n === deck.length - 1 ? (
+            <Link to={brief ? returnTo : teacher + '&day=4'} className="bubble">
               {w('Finish', '结束')}
             </Link>
           ) : (

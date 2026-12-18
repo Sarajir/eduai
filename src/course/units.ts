@@ -39,10 +39,20 @@ export function unit(week: Week, w: Words) {
     [w('01 · Listen for', '01 · 本周观察'), w(...book.notice)],
     [
       w('02 · Prepare', '02 · 准备材料'),
-      w(
-        'One copy of page 4 per group. Cut six cards. Copy page 5 per student. Display page 6.',
-        '每组一份第 4 页，剪出六张卡。每人一份第 5 页，展示第 6 页。',
-      ),
+      week === 7
+        ? w(
+            'One sheet of page 4 per three pairs. Match the letters. Copy p. 5 per child and display p. 6.',
+            '每三对同桌共用一份第 4 页，按字母配对。每人一份第 5 页，展示第 6 页。',
+          )
+        : week === 8
+          ? w(
+              'One sheet of page 4 for three stations. Copy p. 5 per child and display p. 6.',
+              '三个展台共用一份第 4 页。每人一份第 5 页，展示第 6 页。',
+            )
+          : w(
+              'One copy of page 4 per group. Cut six cards. Copy page 5 per student. Display page 6.',
+              '每组一份第 4 页，剪出六张卡。每人一份第 5 页，展示第 6 页。',
+            ),
     ],
     [w('03 · Rehearse', '03 · 试讲'), hook[0] + ' ' + hook[2]],
     [w('04 · Try this line', '04 · 示范句'), motto],

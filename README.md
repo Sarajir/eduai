@@ -26,6 +26,17 @@
 
 ---
 
+## 2026-12-18 · 教师快速上手
+
+[八周教师指南](https://sarajir.github.io/eduai/week/1/kit/?guide=all) · [第一周 10 分钟课件](https://sarajir.github.io/eduai/week/1/slides/?length=10) · [中文 PDF](https://sarajir.github.io/eduai/teacher-guides/quick-start-zh.pdf) · [English PDF](https://sarajir.github.io/eduai/teacher-guides/quick-start-en.pdf)
+
+离线使用时运行 `npm run preview:offline`，打开 `preview.local/Teacher-Quick-Start.html`。第一张是使用说明，后面八张对应八周。点周次进入本周第一页，或从教师工作台选择「教师快速上手」。班级初次体验可选 10 分钟免打印，投屏依次为开场、示范、同桌练习、收尾。25 分钟主课使用整周课件前七张。翻页可用左右键，精简课结束后返回精简教案。
+
+- `/week/N/kit?guide=all` 打印一张总览和八张周指南。整周教材仍是 8 页，快速上手替换原第 1 页，原备课提示可在线展开。纸质指南同页保留两种时长。
+- `/week/N/kit?page=1` 查看本周备课，点击教材页码或课件序号可打开对应内容。整周投屏 12 张，另有独立的 `/week/N/slides?length=10` 精简课件 4 张。
+- 离线版可直接切换语言、投屏、打印。向家长发链接或扫描工作台二维码需要联网。
+- 发布时 `scripts/pages.mjs` 为教师页、课件及学生分享链接生成静态入口。修改指南后请同步更新 `public/teacher-guides/` 的中英文 PDF。
+
 ## 2026-12-18 · 八周，每周五课
 
 [打开小桥镇](https://sarajir.github.io/eduai/) · [第五周示例](https://sarajir.github.io/eduai/week/5) · [教师工作台](https://sarajir.github.io/eduai/teacher)

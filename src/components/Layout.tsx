@@ -75,7 +75,7 @@ export function Layout() {
               aria-label={t('layout.mainNav')}
             >
               {navConfig.map(({ to, key }) => {
-                const active = loc.pathname === to
+                const active = loc.pathname.replace(/(.)\/$/, '$1') === to
                 return (
                   <Link
                     key={to}
@@ -139,7 +139,7 @@ export function Layout() {
             </div>
             <nav className="flex flex-col gap-1 font-semibold" aria-label={t('layout.mobileNav')}>
               {navConfig.map(({ to, key }) => {
-                const active = loc.pathname === to
+                const active = loc.pathname.replace(/(.)\/$/, '$1') === to
                 return (
                   <Link
                     key={to}

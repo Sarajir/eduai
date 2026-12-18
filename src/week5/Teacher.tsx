@@ -78,7 +78,7 @@ export function WeekDesk({ week }: { week: Week }) {
           <div className="desk-actions">
             <Link className="present" to={hub + '/kit?page=1'}>
               <Clock />
-              {w('5-minute prep', '5 分钟备课')}
+              {w('Teacher quick start', '教师快速上手')}
             </Link>
             <Link to={hub + '/slides'}>
               <Presentation />
@@ -90,6 +90,19 @@ export function WeekDesk({ week }: { week: Week }) {
             </Link>
           </div>
         </div>
+      </div>
+      <div className="qsWelcome">
+        <BookOpen size={21} />
+        <div>
+          <strong>{w('First time here?', '第一次用？')}</strong>{' '}
+          {w(
+            'Open this week’s guide for a script, a print list and a 10-minute option.',
+            '先看本周第一页，照着开场白就能上课。也有 10 分钟免打印方案。',
+          )}
+        </div>
+        <Link to={hub + '/kit?guide=all'}>
+          {w('Eight-week guide', '八周使用指南')} <ArrowRight size={16} />
+        </Link>
       </div>
       <div className="w5days">
         {names.map((n, i) => (

@@ -44,3 +44,9 @@ const weekFive = page.replace('<body>', `<body><script>
   try { if (!localStorage.getItem('swb-lang')) localStorage.setItem('swb-lang', 'zh') } catch {}
 </script>`)
 await writeFile('preview.local/Week-5.html', weekFive)
+
+const teacherGuide = page.replace('<body>', `<body><script>
+  if (!location.hash) location.replace('#/week/1/kit?guide=all')
+  try { if (!localStorage.getItem('swb-lang')) localStorage.setItem('swb-lang', 'zh') } catch {}
+</script>`)
+await writeFile('preview.local/Teacher-Quick-Start.html', teacherGuide)
